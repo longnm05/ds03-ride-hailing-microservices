@@ -218,6 +218,7 @@ services:
       - identity-service
       - driver-service
       - trip-service
+      - matching-service
       - payment-service
       - notification-service
     networks:
