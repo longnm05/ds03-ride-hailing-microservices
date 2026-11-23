@@ -1,0 +1,3 @@
+package com.ds03.payment;
+import jakarta.persistence.*;import java.time.*;import java.util.*;
+@Entity @Table(name="payments",uniqueConstraints=@UniqueConstraint(columnNames="tripId")) public class Payment{@Id @GeneratedValue private UUID id;@Column(nullable=false,unique=true) private UUID tripId;@Column(nullable=false) private long amount;@Enumerated(EnumType.STRING)@Column(nullable=false)private PaymentStatus status;@Column(nullable=false)private Instant createdAt=Instant.now();protected Payment(){} Payment(UUID tripId,long amount,PaymentStatus status){this.tripId=tripId;this.amount=amount;this.status=status;}public UUID getId(){return id;}public UUID getTripId(){return tripId;}public long getAmount(){return amount;}public PaymentStatus getStatus(){return status;}}

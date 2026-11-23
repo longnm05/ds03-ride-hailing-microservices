@@ -1,0 +1,3 @@
+package com.ds03.notification.notification;
+import java.util.*; import org.springframework.data.jpa.repository.JpaRepository; import org.springframework.data.jpa.repository.Query; import org.springframework.data.repository.query.Param;
+public interface NotificationRepository extends JpaRepository<Notification,UUID>{boolean existsByEventId(UUID eventId);List<Notification> findAllByOrderByCreatedAtDesc();@Query(value="SELECT * FROM notifications WHERE JSON_UNQUOTE(JSON_EXTRACT(payload, '$.tripId')) = :tripId ORDER BY created_at DESC",nativeQuery=true)List<Notification> findByTripId(@Param("tripId") String tripId);}

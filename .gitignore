@@ -1,6 +1,9 @@
 .env
 **/target/
+**/.m2/
 **/.idea/
 **/.vscode/
 *.log
 *.iml
+.maven-offline-settings.xml
+deploy/.maven-local-settings.xml

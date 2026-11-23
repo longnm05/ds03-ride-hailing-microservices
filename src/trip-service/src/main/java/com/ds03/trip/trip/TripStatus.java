@@ -1,0 +1,2 @@
+package com.ds03.trip.trip;
+public enum TripStatus { REQUESTED, MATCHING, DRIVER_ASSIGNED, DRIVER_ACCEPTED, COMPLETED, CANCELLED }

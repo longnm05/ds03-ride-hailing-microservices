@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RideLink · Vận hành hệ thống</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="dashboard">
+  <header class="site-header">
+    <a class="brand" href="dashboard.html"><span class="brand-mark">R</span>RideLink</a>
+    <nav><a class="active" href="dashboard.html">Giám sát hệ thống</a></nav>
+    <div class="account"><span id="sessionText">Chưa đăng nhập</span><button id="logoutButton" class="text-button">Đăng xuất</button></div>
+  </header>
+  <main class="page-shell">
+    <section class="page-title inline-title">
+      <div><p class="eyebrow">BẢNG ĐIỀU PHỐI KỸ THUẬT</p><h1>Tình trạng hệ thống</h1><p>Theo dõi các microservice và event nhận được bởi Notification Service.</p></div>
+      <button id="refreshHealth">Kiểm tra lại</button>
+    </section>
+    <section class="health-grid" id="healthGrid"></section>
+    <section class="content-grid">
+      <article class="card">
+        <div class="card-heading"><div><p class="eyebrow">EVENT STREAM</p><h2>Thông báo gần đây</h2></div><button id="refreshNotifications" class="outline-button">Làm mới</button></div>
+        <div id="notifications" class="notification-list empty-state">Đang tải thông báo…</div>
+      </article>
+      <article class="card">
+        <p class="eyebrow">DEMO GỢI Ý</p><h2>Kịch bản phân tán</h2>
+        <ol class="demo-list"><li>Đưa driver sang <b>AVAILABLE</b>.</li><li>Tạo trip từ trang Hành khách.</li><li>Quan sát Matching Service gán driver.</li><li>Chấp nhận và hoàn tất trip từ trang Tài xế.</li><li>Kiểm tra notification và health tại trang này.</li></ol>
+      </article>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

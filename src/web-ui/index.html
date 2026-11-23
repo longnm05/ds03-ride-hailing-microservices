@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RideLink · Đăng nhập</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="auth">
+  <main class="auth-layout">
+    <section class="brand-panel">
+      <a class="brand" href="index.html"><span class="brand-mark">R</span>RideLink</a>
+      <div><p class="eyebrow">DS03 · MICROSERVICES DEMO</p><h1>Đi lại đơn giản.<br><em>Hệ thống minh bạch.</em></h1><p>Giao diện mô phỏng đặt xe, ghép tài xế và theo dõi event phân tán trong thời gian thực.</p></div>
+      <div class="role-pills"><span>Hành khách</span><span>Tài xế</span><span>Điều phối</span></div>
+    </section>
+    <section class="auth-panel">
+      <div class="auth-box">
+        <p class="eyebrow">CHÀO MỪNG</p><h2>Đăng nhập để tiếp tục</h2><p class="muted">Dùng tài khoản đã tạo qua Identity Service.</p>
+        <div class="tabs"><button class="tab active" data-tab="login">Đăng nhập</button><button class="tab" data-tab="register">Đăng ký</button></div>
+        <form id="loginForm" class="form">
+          <label>Email<input name="email" type="email" required placeholder="you@example.com"></label>
+          <label>Mật khẩu<input name="password" type="password" required minlength="8" placeholder="Tối thiểu 8 ký tự"></label>
+          <button>Đăng nhập</button>
+        </form>
+        <form id="registerForm" class="form hidden">
+          <label>Họ và tên<input name="fullName" required maxlength="100" autocomplete="name" placeholder="Nguyễn Văn An"></label>
+          <label>Email<input name="email" type="email" required placeholder="you@example.com"></label>
+          <label>Mật khẩu<input name="password" type="password" required minlength="8" placeholder="Tối thiểu 8 ký tự"></label>
+          <label>Bạn là<select name="role" id="registerRole"><option value="PASSENGER">Hành khách</option><option value="DRIVER">Tài xế</option></select></label>
+          <div id="driverRegistrationFields" class="form hidden">
+            <label>Biển số xe<input name="vehiclePlate" placeholder="51A-123.45"></label>
+            <div class="coords"><input name="latitude" type="number" step="any" value="10.7769" aria-label="Vĩ độ tài xế"><input name="longitude" type="number" step="any" value="106.7009" aria-label="Kinh độ tài xế"></div>
+          </div>
+          <button>Tạo tài khoản</button>
+        </form>
+        <p id="authMessage" class="form-message"></p>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

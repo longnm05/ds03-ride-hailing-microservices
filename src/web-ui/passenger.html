@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RideLink · Hành khách</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="passenger">
+  <header class="site-header">
+    <a class="brand" href="passenger.html"><span class="brand-mark">R</span>RideLink</a>
+    <nav><a class="active" href="passenger.html">Đặt xe</a><a href="driver.html">Tài xế</a></nav>
+    <div class="account"><span id="sessionText">Chưa đăng nhập</span><button id="logoutButton" class="text-button">Đăng xuất</button></div>
+  </header>
+  <main class="page-shell">
+    <section class="page-title"><p class="eyebrow">HÀNH KHÁCH</p><h1>Bạn muốn đi đâu?</h1><p>Gửi yêu cầu, Matching Service sẽ tìm tài xế phù hợp cho bạn.</p></section>
+    <div class="content-grid passenger-grid">
+      <article class="card form-card">
+        <h2>Thông tin chuyến đi</h2>
+        <form id="tripForm" class="form">
+          <input name="passengerId" id="passengerId" type="hidden">
+          <div class="location-group"><span class="route-dot pickup"></span><strong>Điểm đón (tọa độ)</strong><div class="coords"><input name="pickupLatitude" type="number" step="any" value="10.7769" required aria-label="Vĩ độ điểm đón"><input name="pickupLongitude" type="number" step="any" value="106.7009" required aria-label="Kinh độ điểm đón"></div></div>
+          <div class="location-group"><span class="route-dot destination"></span><strong>Điểm đến (tọa độ)</strong><div class="coords"><input name="destinationLatitude" type="number" step="any" value="10.8231" required aria-label="Vĩ độ điểm đến"><input name="destinationLongitude" type="number" step="any" value="106.6297" required aria-label="Kinh độ điểm đến"></div></div>
+          <label>Phương thức thanh toán<select name="paymentMethod"><option value="PAY_LATER">Trả sau khi hoàn thành chuyến</option><option value="PAY_NOW">Thanh toán trước (mô phỏng)</option></select></label>
+          <button>Đặt chuyến</button>
+        </form>
+      </article>
+      <article class="card trip-card">
+        <div class="card-heading"><div><p class="eyebrow">THEO DÕI CHUYẾN</p><h2>Trạng thái hiện tại</h2></div></div>
+        <div id="tripEmpty" class="empty-state">Chưa có chuyến nào được chọn.<br>Hãy tạo yêu cầu chuyến đi để bắt đầu.</div>
+        <div id="tripDetails" class="hidden">
+          <div class="trip-status"><span id="tripStatusBadge" class="badge">REQUESTED</span><span id="tripIdShort" class="muted"></span></div>
+          <div class="route-summary"><div><b>Điểm đón</b><span id="pickupSummary">—</span></div><div><b>Điểm đến</b><span id="destinationSummary">—</span></div></div>
+          <p id="driverSummary" class="muted"></p>
+          <h3>Thông báo chuyến đi</h3>
+          <div id="tripNotifications" class="notification-list">Đang tải thông báo…</div>
+        </div>
+      </article>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

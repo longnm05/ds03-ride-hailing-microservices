@@ -2,7 +2,7 @@
 
 Bài tập lớn môn Hệ thống phân tán: xây dựng hệ thống gọi xe mô phỏng Grab/Uber.
 
-## Kiến trúc dự kiến
+## Kiến trúc hiện tại
 
 Sáu business service Spring Boot được triển khai độc lập, giao tiếp qua REST API và RabbitMQ. Mỗi service sở hữu database/schema MySQL riêng.
 
@@ -20,6 +20,7 @@ Sáu business service Spring Boot được triển khai độc lập, giao tiế
 - `tests/` - mã kiểm thử và kịch bản demo/kiểm thử
 - `scripts/` - script khởi động, tạo tải và gây lỗi chủ động
 - `docs/` - kiến trúc, báo cáo và tài liệu thuyết trình
+- `src/web-ui/` - giao diện HTML/CSS/JavaScript phục vụ demo, chạy tại `http://localhost:8080`
 
 ## Phân công nhóm
 
@@ -31,6 +32,8 @@ Sáu business service Spring Boot được triển khai độc lập, giao tiế
 
 Sẽ cập nhật tên và mã số sinh viên trước khi nộp. Mỗi thành viên phải có commit thể hiện phần đóng góp của mình.
 
-## Trạng thái
+## Chạy và kiểm tra
 
-Đã tạo khung dự án. Hạ tầng và phần cài đặt các service đang chờ triển khai.
+Xem [hướng dẫn triển khai](deploy/README.md) và [ma trận kiểm thử](tests/README.md). Giao diện demo chạy tại `http://localhost:8080`: đăng ký tài khoản hành khách và tài xế riêng, bật trạng thái tài xế, đặt xe, nhận hoặc từ chối chuyến và hoàn thành chuyến. Giao diện cập nhật trạng thái theo chu kỳ 3 giây.
+
+Các service, RabbitMQ, MySQL, giao diện và kịch bản kiểm thử tích hợp đã có mã nguồn. Tài liệu báo cáo, slide và thông tin phân công chính thức của ba thành viên cần hoàn thiện trước khi nộp.

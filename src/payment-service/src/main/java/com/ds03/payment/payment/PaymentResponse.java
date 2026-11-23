@@ -1,0 +1,1 @@
+package com.ds03.payment;import java.util.*;public record PaymentResponse(UUID id,UUID tripId,long amount,PaymentStatus status){static PaymentResponse from(Payment p){return new PaymentResponse(p.getId(),p.getTripId(),p.getAmount(),p.getStatus());}}

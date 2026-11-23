@@ -1,0 +1,3 @@
+package com.ds03.trip.trip;
+import java.util.UUID;
+public record TripResponse(UUID id,UUID passengerId,TripStatus status,PaymentMethod paymentMethod,UUID driverId,String cancellationReason,double pickupLatitude,double pickupLongitude,double destinationLatitude,double destinationLongitude,long fare,long version){static TripResponse from(Trip t){return new TripResponse(t.getId(),t.getPassengerId(),t.getStatus(),t.getPaymentMethod(),t.getDriverId(),t.getCancellationReason(),t.getPickupLatitude(),t.getPickupLongitude(),t.getDestinationLatitude(),t.getDestinationLongitude(),t.getFare(),t.getVersion());}}

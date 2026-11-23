@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RideLink · Tài xế</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="driver">
+  <header class="site-header">
+    <a class="brand" href="driver.html"><span class="brand-mark">R</span>RideLink</a>
+    <nav><a href="passenger.html">Đặt xe</a><a class="active" href="driver.html">Tài xế</a></nav>
+    <div class="account"><span id="sessionText">Chưa đăng nhập</span><button id="logoutButton" class="text-button">Đăng xuất</button></div>
+  </header>
+  <main class="page-shell">
+    <section class="page-title"><p class="eyebrow">ĐỐI TÁC TÀI XẾ</p><h1>Sẵn sàng nhận chuyến</h1><p>Trip được Matching Service gán sẽ tự động xuất hiện ngay bên dưới.</p></section>
+    <div class="content-grid">
+      <article class="card">
+        <h2>Trạng thái hoạt động</h2>
+        <p id="driverStatusText" class="muted">Đang tải hồ sơ…</p>
+        <form id="driverForm" class="form hidden">
+          <input name="driverId" id="driverId" type="hidden">
+          <p id="driverDisplayName" class="muted"></p>
+          <div class="status-options"><label><input type="radio" name="status" value="AVAILABLE" checked><span><b>Sẵn sàng</b><small>Nhận chuyến mới</small></span></label><label><input type="radio" name="status" value="OFFLINE"><span><b>Ngoại tuyến</b><small>Tạm ngưng nhận chuyến</small></span></label></div>
+          <button>Cập nhật trạng thái</button>
+        </form>
+      </article>
+      <article class="card">
+        <div class="card-heading"><div><p class="eyebrow">CHUYẾN ĐƯỢC PHÂN CÔNG</p><h2>Hành trình của bạn</h2></div></div>
+        <div id="assignedTrips" class="notification-list empty-state">Đang tải chuyến được phân công…</div>
+        <h3>Thông báo chuyến đi</h3>
+        <div id="driverNotifications" class="notification-list">Chưa có chuyến đang hoạt động.</div>
+        <pre id="resultPanel">Sẵn sàng nhận chuyến.</pre>
+      </article>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

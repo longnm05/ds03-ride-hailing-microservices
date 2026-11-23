@@ -1,0 +1,234 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: ds03-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_ROOT_HOST: "%"
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD}
+      DRIVER_DB_PASSWORD: ${DRIVER_DB_PASSWORD}
+      TRIP_DB_PASSWORD: ${TRIP_DB_PASSWORD}
+      MATCHING_DB_PASSWORD: ${MATCHING_DB_PASSWORD}
+      PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD}
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init/01-create-service-databases.sh:/docker-entrypoint-initdb.d/01-create-service-databases.sh:ro
+    networks:
+      - ds03-network
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    mem_limit: 1g
+
+  rabbitmq:
+    image: rabbitmq:4.4.1-management
+    container_name: ds03-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - ds03-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    mem_limit: 512m
+
+  identity-service:
+    build:
+      context: ../src/identity-service
+    container_name: ds03-identity-service
+    environment:
+      SERVER_PORT: 8081
+      DB_HOST: mysql
+      DB_NAME: identity_db
+      DB_USERNAME: identity_user
+      DB_PASSWORD: ${IDENTITY_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS}
+      JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
+    ports:
+      - "8081:8081"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - ds03-network
+    mem_limit: 512m
+
+  driver-service:
+    build:
+      context: ../src/driver-service
+    container_name: ds03-driver-service
+    environment:
+      SERVER_PORT: 8082
+      DB_HOST: mysql
+      DB_NAME: driver_db
+      DB_USERNAME: driver_user
+      DB_PASSWORD: ${DRIVER_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS}
+      JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
+    ports:
+      - "8082:8082"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - ds03-network
+    mem_limit: 512m
+
+  trip-service:
+    build:
+      context: ../src/trip-service
+    container_name: ds03-trip-service
+    environment:
+      SERVER_PORT: 8083
+      DB_HOST: mysql
+      DB_NAME: trip_db
+      DB_USERNAME: trip_user
+      DB_PASSWORD: ${TRIP_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS}
+      PAYMENT_SERVICE_URL: http://payment-service:8085
+      DRIVER_SERVICE_URL: http://driver-service:8082
+      JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
+    ports:
+      - "8083:8083"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - ds03-network
+    mem_limit: 512m
+
+  matching-service:
+    build:
+      context: ../src/matching-service
+    container_name: ds03-matching-service
+    environment:
+      SERVER_PORT: 8084
+      DB_HOST: mysql
+      DB_NAME: matching_db
+      DB_USERNAME: matching_user
+      DB_PASSWORD: ${MATCHING_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS}
+      DRIVER_SERVICE_URL: http://driver-service:8082
+      TRIP_SERVICE_URL: http://trip-service:8083
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
+    ports:
+      - "8084:8084"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      driver-service:
+        condition: service_started
+      trip-service:
+        condition: service_started
+    networks:
+      - ds03-network
+    mem_limit: 512m
+
+  payment-service:
+    build:
+      context: ../src/payment-service
+    container_name: ds03-payment-service
+    environment:
+      SERVER_PORT: 8085
+      DB_HOST: mysql
+      DB_NAME: payment_db
+      DB_USERNAME: payment_user
+      DB_PASSWORD: ${PAYMENT_DB_PASSWORD}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS}
+    ports:
+      - "8085:8085"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - ds03-network
+    mem_limit: 512m
+
+  notification-service:
+    build:
+      context: ../src/notification-service
+    container_name: ds03-notification-service
+    environment:
+      SERVER_PORT: 8086
+      DB_HOST: mysql
+      DB_NAME: notification_db
+      DB_USERNAME: notification_user
+      DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD}
+      TRIP_SERVICE_URL: http://trip-service:8083
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS}
+    ports:
+      - "8086:8086"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - ds03-network
+    mem_limit: 384m
+
+  web-ui:
+    build:
+      context: ../src/web-ui
+    container_name: ds03-web-ui
+    ports:
+      - "8080:80"
+    depends_on:
+      - identity-service
+      - driver-service
+      - trip-service
+      - payment-service
+      - notification-service
+    networks:
+      - ds03-network
+    mem_limit: 64m
+
+volumes:
+  mysql_data:
+  rabbitmq_data:
+
+networks:
+  ds03-network:
+    name: ds03-network
+    driver: bridge
