@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>RideLink · Tài xế</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body data-page="driver">
   <header class="site-header">
@@ -24,6 +25,11 @@
           <div class="status-options"><label><input type="radio" name="status" value="AVAILABLE" checked><span><b>Sẵn sàng</b><small>Nhận chuyến mới</small></span></label><label><input type="radio" name="status" value="OFFLINE"><span><b>Ngoại tuyến</b><small>Tạm ngưng nhận chuyến</small></span></label></div>
           <button>Cập nhật trạng thái</button>
         </form>
+        <div class="map-block">
+          <h3>Vị trí của bạn</h3>
+          <div id="driverMap" class="map"></div>
+          <p class="map-hint">Bấm lên bản đồ hoặc kéo ghim xe để cập nhật vị trí. Chuyến được phân công hiện điểm đón A và điểm đến B.</p>
+        </div>
       </article>
       <article class="card">
         <div class="card-heading"><div><p class="eyebrow">CHUYẾN ĐƯỢC PHÂN CÔNG</p><h2>Hành trình của bạn</h2></div></div>
@@ -34,6 +40,8 @@
       </article>
     </div>
   </main>
-  <script src="app.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="map.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
