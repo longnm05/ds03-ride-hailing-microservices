@@ -34,7 +34,7 @@ Mỗi business service có tên định danh ổn định và sở hữu databas
 
 ## Giới hạn hiện tại
 
-- Vị trí tài xế và thanh toán là mô phỏng. Không có bản đồ hay cổng thanh toán thật.
+- Vị trí tài xế và thanh toán là mô phỏng. Giao diện có bản đồ OpenStreetMap (Leaflet) để chọn điểm đón/đến và vị trí tài xế, nhưng không có định vị GPS, tìm đường thật hay cổng thanh toán thật. Khoảng cách và giá cước vẫn tính theo đường chim bay (Haversine). Bản đồ cần Internet để tải Leaflet và tile; khi offline vẫn nhập được tọa độ thủ công.
 - Event của `trip-service` được phát sau khi lưu yêu cầu chuyến; các bước chuyển trạng thái khác chưa dùng transactional outbox. Vì vậy chưa bảo đảm tuyệt đối việc ghi DB và phát RabbitMQ là một thao tác nguyên tử khi tiến trình chết đúng thời điểm đó.
 - Bù trừ trả tài xế về `AVAILABLE` được thử qua REST có timeout và ghi log khi thất bại; chưa có bộ đối soát tự động cho lần trả tài xế thất bại.
 - Phép đo hiệu năng hiện là tải nhỏ trên health endpoint, dùng để chứng minh cách đo; cần bổ sung số liệu và nhận xét trong báo cáo.

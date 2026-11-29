@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>RideLink · Hành khách</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body data-page="passenger">
   <header class="site-header">
@@ -19,6 +20,11 @@
         <h2>Thông tin chuyến đi</h2>
         <form id="tripForm" class="form">
           <input name="passengerId" id="passengerId" type="hidden">
+          <div class="map-block">
+            <div class="map-mode" role="group" aria-label="Chọn điểm trên bản đồ"><button type="button" class="outline-button active" data-map-target="pickup"><span class="map-pin pickup">A</span>Chọn điểm đón</button><button type="button" class="outline-button" data-map-target="destination"><span class="map-pin destination">B</span>Chọn điểm đến</button></div>
+            <div id="bookingMap" class="map"></div>
+            <p class="map-hint">Bấm lên bản đồ để đặt điểm đang chọn, hoặc kéo ghim A/B. Tọa độ bên dưới tự cập nhật.</p>
+          </div>
           <div class="location-group"><span class="route-dot pickup"></span><strong>Điểm đón (tọa độ)</strong><div class="coords"><input name="pickupLatitude" type="number" step="any" value="10.7769" required aria-label="Vĩ độ điểm đón"><input name="pickupLongitude" type="number" step="any" value="106.7009" required aria-label="Kinh độ điểm đón"></div></div>
           <div class="location-group"><span class="route-dot destination"></span><strong>Điểm đến (tọa độ)</strong><div class="coords"><input name="destinationLatitude" type="number" step="any" value="10.8231" required aria-label="Vĩ độ điểm đến"><input name="destinationLongitude" type="number" step="any" value="106.6297" required aria-label="Kinh độ điểm đến"></div></div>
           <label>Phương thức thanh toán<select name="paymentMethod"><option value="PAY_LATER">Trả sau khi hoàn thành chuyến</option><option value="PAY_NOW">Thanh toán trước (mô phỏng)</option></select></label>
@@ -30,6 +36,7 @@
         <div id="tripEmpty" class="empty-state">Chưa có chuyến nào được chọn.<br>Hãy tạo yêu cầu chuyến đi để bắt đầu.</div>
         <div id="tripDetails" class="hidden">
           <div class="trip-status"><span id="tripStatusBadge" class="badge">REQUESTED</span><span id="tripIdShort" class="muted"></span></div>
+          <div id="tripMap" class="map map-small"></div>
           <div class="route-summary"><div><b>Điểm đón</b><span id="pickupSummary">—</span></div><div><b>Điểm đến</b><span id="destinationSummary">—</span></div></div>
           <p id="driverSummary" class="muted"></p>
           <h3>Thông báo chuyến đi</h3>
@@ -38,6 +45,8 @@
       </article>
     </div>
   </main>
-  <script src="app.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="map.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

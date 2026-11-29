@@ -86,13 +86,27 @@ function auth() {
       $('loginForm').classList.toggle('hidden', tab.dataset.tab !== 'login');
       $('registerForm').classList.toggle('hidden', tab.dataset.tab !== 'register');
       $('authMessage').textContent = '';
+      registerMap?.invalidateSize();
     };
   });
   const role = $('registerRole');
+  let registerMap = null;
+  const showRegisterMap = () => {
+    if (registerMap) { registerMap.invalidateSize(); return; }
+    registerMap = createMap('registerMap');
+    if (!registerMap) return;
+    const form = $('registerForm');
+    const field = bindPointField(registerMap, form, {
+      latName: 'latitude', lngName: 'longitude', kind: 'driver', label: 'Xe', title: 'Vị trí xe'
+    });
+    registerMap.setView(field.marker.getLatLng(), 14);
+    registerMap.on('click', event => field.set(event.latlng));
+  };
   const toggleDriverFields = () => {
     const isDriver = role.value === 'DRIVER';
     $('driverRegistrationFields').classList.toggle('hidden', !isDriver);
     $('driverRegistrationFields').querySelector('[name=vehiclePlate]').required = isDriver;
+    if (isDriver) showRegisterMap();
   };
   role.onchange = toggleDriverFields;
   toggleDriverFields();
@@ -143,6 +157,7 @@ function drawTrip(trip) {
   $('tripIdShort').textContent = `Mã chuyến: ${shortTripId(trip.id)}`;
   $('pickupSummary').textContent = `${trip.pickupLatitude}, ${trip.pickupLongitude}`;
   $('destinationSummary').textContent = `${trip.destinationLatitude}, ${trip.destinationLongitude}`;
+  showTripRoute(trip);
   let summary = `Giá cước: ${money(trip.fare)}. `;
   summary += trip.paymentMethod === 'PAY_NOW' ? 'Đã chọn thanh toán trước. ' : 'Thanh toán sau chuyến đi. ';
   if (trip.status === 'REQUESTED' || trip.status === 'MATCHING') summary += 'Đang tìm tài xế.';
@@ -159,6 +174,49 @@ function drawTrip(trip) {
   }
   $('driverSummary').textContent = summary;
   refreshTripNotifications(trip.id, $('tripNotifications'));
+}
+
+let tripRouteView = null;
+function showTripRoute(trip) {
+  if (!tripRouteView) {
+    const map = createMap('tripMap');
+    if (!map) return;
+    tripRouteView = { map, draw: createRouteLayer(map) };
+  }
+  // Khung bản đồ vừa được hiện ra nên Leaflet cần đo lại kích thước.
+  tripRouteView.map.invalidateSize();
+  const points = tripRouteView.draw([trip]);
+  if (points) fitPoints(tripRouteView.map, points);
+}
+
+function bookingMap() {
+  const map = createMap('bookingMap');
+  if (!map) return;
+  const form = $('tripForm');
+  const route = L.polyline([], { color: '#00a950', weight: 4, opacity: .8, dashArray: '6 8' }).addTo(map);
+  const fields = {};
+  const redraw = () => route.setLatLngs([fields.pickup.marker.getLatLng(), fields.destination.marker.getLatLng()]);
+  fields.pickup = bindPointField(map, form, {
+    latName: 'pickupLatitude', lngName: 'pickupLongitude', kind: 'pickup', label: 'A', title: 'Điểm đón', onChange: redraw
+  });
+  fields.destination = bindPointField(map, form, {
+    latName: 'destinationLatitude', lngName: 'destinationLongitude', kind: 'destination', label: 'B', title: 'Điểm đến', onChange: redraw
+  });
+  redraw();
+  fitPoints(map, [fields.pickup.marker.getLatLng(), fields.destination.marker.getLatLng()]);
+
+  let target = 'pickup';
+  const buttons = form.querySelectorAll('[data-map-target]');
+  const selectTarget = value => {
+    target = value;
+    buttons.forEach(button => button.classList.toggle('active', button.dataset.mapTarget === value));
+  };
+  buttons.forEach(button => { button.onclick = () => selectTarget(button.dataset.mapTarget); });
+  map.on('click', event => {
+    fields[target].set(event.latlng);
+    // Chọn xong điểm đón thì chuyển sang chọn điểm đến cho nhanh.
+    if (target === 'pickup') selectTarget('destination');
+  });
 }
 
 async function loadPassengerDriver(trip, prefix) {
@@ -198,6 +256,7 @@ async function refreshTrip(quiet = false) {
 
 function passenger() {
   $('passengerId').value = session.userId;
+  bookingMap();
   const saved = JSON.parse(localStorage.getItem(currentTripKey()) || 'null');
   if (saved?.passengerId === session.userId) { drawTrip(saved); refreshTrip(true); }
   $('tripForm').onsubmit = async event => {
@@ -223,12 +282,65 @@ function passenger() {
 
 function show(message) { $('resultPanel').textContent = message; }
 
+let driverMapView = null;
+function driverMap() {
+  const map = createMap('driverMap');
+  if (!map) return;
+  const marker = L.marker(MAP_DEFAULT_CENTER, { icon: mapPin('driver', 'Xe'), draggable: true, title: 'Vị trí của bạn' })
+    .bindTooltip('Vị trí của bạn');
+  driverMapView = { map, marker, draw: createRouteLayer(map), placed: false, saving: false, savedAt: 0 };
+  marker.on('dragstart', () => { driverMapView.saving = true; });
+  marker.on('dragend', () => saveDriverLocation(marker.getLatLng()));
+  map.on('click', event => {
+    if (!driverMapView.placed) return;
+    marker.setLatLng(event.latlng);
+    saveDriverLocation(event.latlng);
+  });
+}
+
+async function saveDriverLocation(latlng) {
+  const view = driverMapView;
+  const driverId = $('driverId').value;
+  if (!driverId) { view.saving = false; return; }
+  view.saving = true;
+  try {
+    const profile = await api(`/driver/api/v1/drivers/${driverId}/location`, {
+      method: 'PUT', headers: { 'X-Correlation-Id': uuid() },
+      body: JSON.stringify({ latitude: roundCoord(latlng.lat), longitude: roundCoord(latlng.lng) })
+    });
+    view.marker.setLatLng([profile.latitude, profile.longitude]);
+    show(`Đã cập nhật vị trí: ${profile.latitude}, ${profile.longitude}.`);
+  } catch (error) { show(`Không cập nhật được vị trí: ${error.message}`); }
+  finally { view.saving = false; view.savedAt = Date.now(); }
+}
+
+// Không ghi đè ghim khi tài xế đang kéo/lưu, hoặc khi dữ liệu poll được gửi trước lần lưu cuối.
+function updateDriverMarker(profile, requestedAt) {
+  const view = driverMapView;
+  if (!view || view.saving || requestedAt < view.savedAt) return;
+  const point = [profile.latitude, profile.longitude];
+  view.marker.setLatLng(point);
+  if (!view.placed) {
+    view.marker.addTo(view.map);
+    view.map.setView(point, 14);
+    view.placed = true;
+  }
+}
+
+function showDriverTrips(trips) {
+  const view = driverMapView;
+  if (!view) return;
+  const points = view.draw(trips);
+  if (points?.length) fitPoints(view.map, [...points, view.marker.getLatLng()]);
+}
+
 async function loadDriverTrips() {
   const driverId = $('driverId').value;
   const holder = $('assignedTrips');
   if (!driverId) { holder.textContent = 'Tạo hồ sơ tài xế để bắt đầu nhận chuyến.'; return; }
   try {
     const trips = await api(`/trip/api/v1/trips/driver/${driverId}/active`);
+    showDriverTrips(trips);
     holder.className = 'notification-list';
     holder.innerHTML = trips.length ? trips.map(trip => `
       <div class="notification">
@@ -263,8 +375,10 @@ async function driverAction(action, tripId) {
 
 async function loadDriverProfile() {
   try {
+    const requestedAt = Date.now();
     const profile = await api(`/driver/api/v1/drivers/user/${session.userId}`);
     $('driverId').value = profile.id;
+    updateDriverMarker(profile, requestedAt);
     $('driverDisplayName').textContent = `Tài xế: ${profile.displayName}`;
     $('driverStatusText').textContent = `${profile.displayName} · Biển số ${profile.vehiclePlate} · ${profile.status}`;
     $('driverForm').classList.remove('hidden');
@@ -283,6 +397,7 @@ async function loadDriverProfile() {
 }
 
 function driver() {
+  driverMap();
   loadDriverProfile();
   $('driverForm').onsubmit = async event => {
     event.preventDefault();
