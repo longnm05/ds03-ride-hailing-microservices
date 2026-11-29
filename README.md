@@ -26,11 +26,10 @@ Sáu business service Spring Boot được triển khai độc lập, giao tiế
 
 | Thành viên | Phụ trách ban đầu |
 | --- | --- |
-| Thành viên 1 | Identity Service, Driver Service, Docker Compose |
-| Thành viên 2 | Trip Service, Matching Service, xử lý đồng thời và Saga |
-| Thành viên 3 | Payment Service, Notification Service, giao diện và hỗ trợ kiểm thử |
+| Nguyễn Mạnh Long | Identity Service, Driver Service, Docker Compose |
+| Ngô Phạm Duy Anh | Trip Service, Matching Service, xử lý đồng thời và Saga |
+| Lương Đức Thái | Payment Service, Notification Service, giao diện và hỗ trợ kiểm thử |
 
-Sẽ cập nhật tên và mã số sinh viên trước khi nộp. Mỗi thành viên phải có commit thể hiện phần đóng góp của mình.
 
 ## Chạy và kiểm tra
 
